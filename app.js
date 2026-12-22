@@ -1,3 +1,12 @@
+const SUPABASE_URL = 'https://vdqzbsauaoonuobfvxlb.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_FHF4lnjx_YhX6aaaF5U_WA_RzSevOua';
+const MEDIA_BUCKET = 'portfolio-media';
+const PORTFOLIO_ROW_ID = 'main';
+
+const sb = (window.supabase && SUPABASE_URL.startsWith('https://') && !SUPABASE_URL.includes('YOUR_PROJECT_REF'))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
 const STORAGE_KEY = 'kareem_portfolio_v2';
 const DB_NAME = 'KareemPortfolioDB_v2';
 const DB_STORE = 'files';
@@ -16,15 +25,16 @@ const DEFAULT_STATE = {
     stat3: '3.4x',
     email: 'hello@kareemsaleh.com',
     whatsapp: 'https://wa.me/201000000000',
+    portraitUrl: null,
     portraitKey: null
   },
   brands: [
-    { id: 'b_yoker', name: 'معامل يوكير', logoKey: null },
-    { id: 'b_wicker', name: 'ويكر ميديا', logoKey: null },
-    { id: 'b_velgo', name: 'Velgo Travel', logoKey: null },
-    { id: 'b_kvents', name: 'Kvents', logoKey: null },
-    { id: 'b_ujets', name: 'يوجتس / اولو', logoKey: null },
-    { id: 'b_mabaret', name: 'مبرة العصافرة', logoKey: null }
+    { id: 'b_yoker', name: 'معامل يوكير', logoUrl: null, logoKey: null },
+    { id: 'b_wicker', name: 'ويكر ميديا', logoUrl: null, logoKey: null },
+    { id: 'b_velgo', name: 'Velgo Travel', logoUrl: null, logoKey: null },
+    { id: 'b_kvents', name: 'Kvents', logoUrl: null, logoKey: null },
+    { id: 'b_ujets', name: 'يوجتس / اولو', logoUrl: null, logoKey: null },
+    { id: 'b_mabaret', name: 'مبرة العصافرة', logoUrl: null, logoKey: null }
   ],
   works: []
 };
@@ -54,12 +64,39 @@ function loadState() {
   }
 }
 
-function saveState() {
+async function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  if (!sb) return;
+  const { error } = await sb
+    .from('portfolio_state')
+    .upsert({ id: PORTFOLIO_ROW_ID, data: state, updated_at: new Date().toISOString() });
+  if (error) console.error('Supabase save error:', error);
 }
 
 async function loadRemoteFallback() {
-  if (localStorage.getItem(STORAGE_KEY)) return false;
+  if (sb) {
+    const { data, error } = await sb
+      .from('portfolio_state')
+      .select('data')
+      .eq('id', PORTFOLIO_ROW_ID)
+      .single();
+    if (!error && data && data.data) {
+      const remote = data.data;
+      const hasContent =
+        (Array.isArray(remote.works) && remote.works.length > 0) ||
+        (remote.profile && (remote.profile.portraitUrl || remote.profile.bio !== DEFAULT_STATE.profile.bio));
+      if (hasContent) {
+        state = {
+          profile: Object.assign({}, DEFAULT_STATE.profile, remote.profile || {}),
+          brands: Array.isArray(remote.brands) && remote.brands.length ? remote.brands : cloneDefault().brands,
+          works: Array.isArray(remote.works) ? remote.works : []
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      }
+    }
+  }
+
   try {
     const res = await fetch('./data.json', { cache: 'no-store' });
     if (!res.ok) return false;
@@ -69,7 +106,6 @@ async function loadRemoteFallback() {
       brands: Array.isArray(remote.brands) && remote.brands.length ? remote.brands : cloneDefault().brands,
       works: Array.isArray(remote.works) ? remote.works : []
     };
-    saveState();
     return true;
   } catch (e) {
     return false;
@@ -118,6 +154,34 @@ async function getBlobUrl(key) {
   });
 }
 
+async function uploadMedia(fileOrBlob, folder = 'works') {
+  if (!fileOrBlob) return null;
+  if (!sb) return await saveBlob(fileOrBlob);
+
+  const ext =
+    (fileOrBlob.name && fileOrBlob.name.split('.').pop()) ||
+    (fileOrBlob.type && fileOrBlob.type.split('/')[1]) ||
+    'bin';
+  const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const { error } = await sb.storage.from(MEDIA_BUCKET).upload(path, fileOrBlob, {
+    cacheControl: '3600',
+    upsert: false
+  });
+  if (error) throw error;
+
+  const { data } = sb.storage.from(MEDIA_BUCKET).getPublicUrl(path);
+  return data.publicUrl;
+}
+
+async function resolveMediaUrl(urlOrKey) {
+  if (!urlOrKey) return null;
+  if (/^https?:\/\//i.test(urlOrKey) || urlOrKey.startsWith('./') || urlOrKey.startsWith('/')) {
+    return urlOrKey;
+  }
+  return await getBlobUrl(urlOrKey);
+}
+
 function escapeHtml(s) {
   return String(s || '')
     .replace(/&/g, '&amp;')
@@ -133,13 +197,13 @@ function getYouTubeEmbed(url) {
 }
 
 function findBrand(brandId) {
-  return state.brands.find((b) => b.id === brandId) || state.brands[0] || { id: 'default', name: 'عام', logoKey: null };
+  return state.brands.find((b) => b.id === brandId) || state.brands[0] || { id: 'default', name: 'عام', logoUrl: null, logoKey: null };
 }
 
 function postModeLabel(w) {
   if (w.mediaMode === 'video') return 'فيديو ومونتاج';
   if (w.mediaMode === 'before-after') return 'قبل وبعد';
-  const count = (w.imageKeys || []).length;
+  const count = (w.imageUrls || w.imageKeys || []).length;
   return count > 1 ? `معرض صور (${count})` : 'تصميم / بوست';
 }
 
@@ -229,10 +293,8 @@ async function renderProfile() {
   document.getElementById('contact-email').textContent = p.email;
   document.getElementById('contact-whatsapp').href = p.whatsapp || '#';
 
-  if (p.portraitKey) {
-    const u = await getBlobUrl(p.portraitKey);
-    if (u) document.getElementById('hero-portrait').src = u;
-  }
+  const portraitSrc = await resolveMediaUrl(p.portraitUrl || p.portraitKey);
+  if (portraitSrc) document.getElementById('hero-portrait').src = portraitSrc;
 
   document.getElementById('p-name').value = p.name;
   document.getElementById('p-badge').value = p.badge;
@@ -252,7 +314,7 @@ async function renderBrands() {
 
   const cards = await Promise.all(
     state.brands.map(async (b) => {
-      const logoUrl = b.logoKey ? await getBlobUrl(b.logoKey) : null;
+      const logoUrl = await resolveMediaUrl(b.logoUrl || b.logoKey);
       const logoHtml = logoUrl ? '<img src="' + logoUrl + '" alt="' + escapeHtml(b.name) + '" />' : escapeHtml(b.name.slice(0, 2));
       return '<a href="#brand-' + b.id + '" class="brand-3d-card"><div class="brand-logo-box">' + logoHtml + '</div><strong>' + escapeHtml(b.name) + '</strong></a>';
     })
@@ -289,11 +351,11 @@ async function renderBrands() {
     .join('');
 
   manageList.querySelectorAll('[data-b-up]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const i = Number(btn.dataset.bUp);
       if (i > 0) {
         [state.brands[i - 1], state.brands[i]] = [state.brands[i], state.brands[i - 1]];
-        saveState();
+        await saveState();
         renderBrands();
         renderSections();
       }
@@ -301,11 +363,11 @@ async function renderBrands() {
   });
 
   manageList.querySelectorAll('[data-b-down]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const i = Number(btn.dataset.bDown);
       if (i < state.brands.length - 1) {
         [state.brands[i + 1], state.brands[i]] = [state.brands[i], state.brands[i + 1]];
-        saveState();
+        await saveState();
         renderBrands();
         renderSections();
       }
@@ -313,10 +375,10 @@ async function renderBrands() {
   });
 
   manageList.querySelectorAll('[data-b-del]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       if (state.brands.length <= 1) return alert('يجب أن يبقى براند واحد على الأقل.');
       state.brands.splice(Number(btn.dataset.bDel), 1);
-      saveState();
+      await saveState();
       renderBrands();
       renderSections();
     });
@@ -334,7 +396,7 @@ async function renderSections() {
 
   const sectionsHtml = await Promise.all(
     visibleBrands.map(async (brand) => {
-      const logoUrl = brand.logoKey ? await getBlobUrl(brand.logoKey) : null;
+      const logoUrl = await resolveMediaUrl(brand.logoUrl || brand.logoKey);
       const items = state.works.filter((w) => {
         if (w.type === 'pdf' || w.brandId !== brand.id) return false;
         if (isVisitorCleanView() && w.visibility === 'private') return false;
@@ -348,7 +410,8 @@ async function renderSections() {
             let mediaHtml = '';
 
             if (w.mediaMode === 'images') {
-              const urls = (await Promise.all((w.imageKeys || []).map((k) => getBlobUrl(k)))).filter(Boolean);
+              const rawList = w.imageUrls && w.imageUrls.length ? w.imageUrls : (w.imageKeys || []);
+              const urls = (await Promise.all(rawList.map((k) => resolveMediaUrl(k)))).filter(Boolean);
               if (urls.length > 1) {
                 const shown = urls.slice(0, 4);
                 const extra = urls.length - 4;
@@ -369,17 +432,17 @@ async function renderSections() {
                 mediaHtml = '<img class="cover-img" src="' + urls[0] + '" style="' + posStyle + '" />';
               }
             } else if (w.mediaMode === 'video') {
-              const coverUrl = w.coverKey ? await getBlobUrl(w.coverKey) : null;
-              const videoUrl = w.videoKey ? await getBlobUrl(w.videoKey) : null;
+              const coverUrl = await resolveMediaUrl(w.coverUrl || w.coverKey);
+              const videoSrc = await resolveMediaUrl(w.videoUrl || w.videoKey);
               if (coverUrl) {
                 mediaHtml = '<img class="cover-img" src="' + coverUrl + '" style="' + posStyle + '" /><span class="video-badge">▶ فيديو</span>';
-              } else if (videoUrl) {
-                mediaHtml = '<video class="cover-img" src="' + videoUrl + '" style="' + posStyle + '" muted playsinline></video><span class="video-badge">▶ فيديو</span>';
+              } else if (videoSrc && !getYouTubeEmbed(videoSrc)) {
+                mediaHtml = '<video class="cover-img" src="' + videoSrc + '" style="' + posStyle + '" muted playsinline></video><span class="video-badge">▶ فيديو</span>';
               } else {
-                mediaHtml = '<div class="cover-img" style="display:grid;place-items:center;color:#38bdf8;font-weight:800;">▶ فيديو YouTube</div>';
+                mediaHtml = '<div class="cover-img" style="display:grid;place-items:center;color:#38bdf8;font-weight:800;">▶ فيديو</div>';
               }
             } else if (w.mediaMode === 'before-after') {
-              const afterUrl = w.afterKey ? await getBlobUrl(w.afterKey) : null;
+              const afterUrl = await resolveMediaUrl(w.afterUrl || w.afterKey);
               mediaHtml = afterUrl
                 ? '<img class="cover-img" src="' + afterUrl + '" style="' + posStyle + '" /><span class="video-badge">قبل / بعد</span>'
                 : '';
@@ -476,31 +539,31 @@ function renderManageWorksList() {
   });
 
   list.querySelectorAll('[data-w-up]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const i = Number(btn.dataset.wUp);
       if (i > 0) {
         [state.works[i - 1], state.works[i]] = [state.works[i], state.works[i - 1]];
-        saveState();
+        await saveState();
         renderSections();
       }
     });
   });
 
   list.querySelectorAll('[data-w-down]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const i = Number(btn.dataset.wDown);
       if (i < state.works.length - 1) {
         [state.works[i + 1], state.works[i]] = [state.works[i], state.works[i + 1]];
-        saveState();
+        await saveState();
         renderSections();
       }
     });
   });
 
   list.querySelectorAll('[data-w-del]').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       state.works.splice(Number(btn.dataset.wDel), 1);
-      saveState();
+      await saveState();
       renderSections();
     });
   });
@@ -531,24 +594,25 @@ async function openWorkModal(id) {
   let mediaHtml = '';
 
   if (w.type === 'pdf') {
-    const src = w.pdfKey ? await getBlobUrl(w.pdfKey) : w.pdfUrl;
+    const src = await resolveMediaUrl(w.pdfUrl || w.pdfKey);
     mediaHtml = src ? '<iframe src="' + src + '" width="100%" height="540" style="border:0;border-radius:12px;background:#fff;"></iframe>' : '';
   } else if (w.mediaMode === 'video') {
     const yt = getYouTubeEmbed(w.videoUrl);
     if (yt) {
       mediaHtml = '<iframe width="100%" height="440" src="' + yt + '" frameborder="0" allowfullscreen style="border-radius:12px;"></iframe>';
     } else {
-      const src = w.videoKey ? await getBlobUrl(w.videoKey) : '';
+      const src = await resolveMediaUrl(w.videoUrl || w.videoKey);
       mediaHtml = src ? '<video controls autoplay style="width:100%;max-height:480px;border-radius:12px;background:#000;" src="' + src + '"></video>' : '';
     }
   } else if (w.mediaMode === 'before-after') {
-    const bSrc = w.beforeKey ? await getBlobUrl(w.beforeKey) : '';
-    const aSrc = w.afterKey ? await getBlobUrl(w.afterKey) : '';
+    const bSrc = (await resolveMediaUrl(w.beforeUrl || w.beforeKey)) || '';
+    const aSrc = (await resolveMediaUrl(w.afterUrl || w.afterKey)) || '';
     mediaHtml =
       '<div class="ba-wrap"><img src="' + bSrc + '" /><img class="ba-after" id="m-ba-after" src="' + aSrc + '" /></div>' +
       '<input type="range" id="m-ba-range" min="0" max="100" value="50" style="width:100%;margin-top:12px;" />';
   } else {
-    const urls = (await Promise.all((w.imageKeys || []).map((k) => getBlobUrl(k)))).filter(Boolean);
+    const rawList = w.imageUrls && w.imageUrls.length ? w.imageUrls : (w.imageKeys || []);
+    const urls = (await Promise.all(rawList.map((k) => resolveMediaUrl(k)))).filter(Boolean);
     mediaHtml = urls.map((u) => '<img src="' + u + '" style="width:100%;border-radius:12px;margin-bottom:10px;" />').join('');
   }
 
@@ -626,39 +690,63 @@ function bindEditWorkModal() {
     const w = state.works.find((x) => x.id === editingWorkId);
     if (!w) return;
 
-    w.brandId = document.getElementById('ew-brand').value;
-    w.visibility = document.getElementById('ew-visibility').value;
-    w.title = document.getElementById('ew-title').value.trim();
-    w.desc = document.getElementById('ew-desc').value.trim();
-    w.mediaMode = document.getElementById('ew-media-mode').value;
-    w.posX = Number(document.getElementById('ew-pos-x').value);
-    w.posY = Number(document.getElementById('ew-pos-y').value);
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
-    if (w.mediaMode === 'images') {
-      const files = Array.from(document.getElementById('ew-images').files || []);
-      if (files.length) {
-        const newKeys = [];
-        for (const f of files) newKeys.push(await saveBlob(f));
-        const append = document.getElementById('ew-append-images').checked;
-        w.imageKeys = append ? [...(w.imageKeys || []), ...newKeys] : newKeys;
+    try {
+      w.brandId = document.getElementById('ew-brand').value;
+      w.visibility = document.getElementById('ew-visibility').value;
+      w.title = document.getElementById('ew-title').value.trim();
+      w.desc = document.getElementById('ew-desc').value.trim();
+      w.mediaMode = document.getElementById('ew-media-mode').value;
+      w.posX = Number(document.getElementById('ew-pos-x').value);
+      w.posY = Number(document.getElementById('ew-pos-y').value);
+
+      if (w.mediaMode === 'images') {
+        const files = Array.from(document.getElementById('ew-images').files || []);
+        if (files.length) {
+          const uploaded = [];
+          for (const f of files) uploaded.push(await uploadMedia(f, 'works'));
+          const append = document.getElementById('ew-append-images').checked;
+          const prev = w.imageUrls && w.imageUrls.length ? w.imageUrls : (w.imageKeys || []);
+          w.imageUrls = append ? [...prev, ...uploaded] : uploaded;
+          w.imageKeys = [];
+        }
+      } else if (w.mediaMode === 'video') {
+        const vf = document.getElementById('ew-video-file').files[0];
+        const cf = document.getElementById('ew-cover-file').files[0];
+        if (vf) {
+          w.videoUrl = await uploadMedia(vf, 'videos');
+          w.videoKey = null;
+        } else {
+          w.videoUrl = document.getElementById('ew-video-url').value.trim() || w.videoUrl;
+        }
+        if (cf) {
+          w.coverUrl = await uploadMedia(cf, 'covers');
+          w.coverKey = null;
+        }
+      } else if (w.mediaMode === 'before-after') {
+        const bf = document.getElementById('ew-before-file').files[0];
+        const af = document.getElementById('ew-after-file').files[0];
+        if (bf) {
+          w.beforeUrl = await uploadMedia(bf, 'before-after');
+          w.beforeKey = null;
+        }
+        if (af) {
+          w.afterUrl = await uploadMedia(af, 'before-after');
+          w.afterKey = null;
+        }
       }
-    } else if (w.mediaMode === 'video') {
-      const vf = document.getElementById('ew-video-file').files[0];
-      const cf = document.getElementById('ew-cover-file').files[0];
-      if (vf) w.videoKey = await saveBlob(vf);
-      if (cf) w.coverKey = await saveBlob(cf);
-      w.videoUrl = document.getElementById('ew-video-url').value.trim();
-    } else if (w.mediaMode === 'before-after') {
-      const bf = document.getElementById('ew-before-file').files[0];
-      const af = document.getElementById('ew-after-file').files[0];
-      if (bf) w.beforeKey = await saveBlob(bf);
-      if (af) w.afterKey = await saveBlob(af);
-    }
 
-    saveState();
-    await renderSections();
-    close();
-    alert('تم حفظ التعديلات.');
+      await saveState();
+      await renderSections();
+      close();
+      alert('تم حفظ التعديلات ونشرها.');
+    } catch (err) {
+      alert('حصل خطأ أثناء الرفع: ' + (err.message || err));
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 }
 
@@ -748,64 +836,81 @@ function bindStudioEvents() {
 
   document.getElementById('work-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const type = wType.value;
-    const brandId = document.getElementById('w-brand').value;
-    const title = document.getElementById('w-title').value.trim();
-    const desc = document.getElementById('w-desc').value.trim();
-    const visibility = document.getElementById('w-visibility')?.value || 'public';
-    const posXVal = Number(posX.value);
-    const posYVal = Number(posY.value);
+    const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
-    const item = {
-      id: 'w_' + Date.now(),
-      type,
-      brandId,
-      title,
-      desc,
-      visibility,
-      mediaMode: wMode.value,
-      imageKeys: [],
-      videoKey: null,
-      videoUrl: '',
-      coverKey: null,
-      beforeKey: null,
-      afterKey: null,
-      pdfKey: null,
-      pdfUrl: '',
-      posX: posXVal,
-      posY: posYVal
-    };
+    try {
+      const type = wType.value;
+      const brandId = document.getElementById('w-brand').value;
+      const title = document.getElementById('w-title').value.trim();
+      const desc = document.getElementById('w-desc').value.trim();
+      const visibility = document.getElementById('w-visibility')?.value || 'public';
+      const posXVal = Number(posX.value);
+      const posYVal = Number(posY.value);
 
-    if (type === 'pdf') {
-      const pf = document.getElementById('w-pdf-file').files[0];
-      if (pf) item.pdfKey = await saveBlob(pf);
-      item.pdfUrl = document.getElementById('w-pdf-url').value.trim();
-    } else if (wMode.value === 'images') {
-      const files = Array.from(document.getElementById('w-images').files || []);
-      for (const f of files) item.imageKeys.push(await saveBlob(f));
-    } else if (wMode.value === 'video') {
-      const vf = document.getElementById('w-video-file').files[0];
-      if (vf) item.videoKey = await saveBlob(vf);
-      item.videoUrl = document.getElementById('w-video-url').value.trim();
-      if (capturedCoverDataUrl) {
-        const res = await fetch(capturedCoverDataUrl);
-        item.coverKey = await saveBlob(await res.blob());
+      const item = {
+        id: 'w_' + Date.now(),
+        type,
+        brandId,
+        title,
+        desc,
+        visibility,
+        mediaMode: wMode.value,
+        imageUrls: [],
+        imageKeys: [],
+        videoUrl: '',
+        videoKey: null,
+        coverUrl: null,
+        coverKey: null,
+        beforeUrl: null,
+        beforeKey: null,
+        afterUrl: null,
+        afterKey: null,
+        pdfUrl: '',
+        pdfKey: null,
+        posX: posXVal,
+        posY: posYVal
+      };
+
+      if (type === 'pdf') {
+        const pf = document.getElementById('w-pdf-file').files[0];
+        if (pf) item.pdfUrl = await uploadMedia(pf, 'pdfs');
+        if (!item.pdfUrl) item.pdfUrl = document.getElementById('w-pdf-url').value.trim();
+      } else if (wMode.value === 'images') {
+        const files = Array.from(document.getElementById('w-images').files || []);
+        for (const f of files) item.imageUrls.push(await uploadMedia(f, 'works'));
+      } else if (wMode.value === 'video') {
+        const vf = document.getElementById('w-video-file').files[0];
+        if (vf) {
+          item.videoUrl = await uploadMedia(vf, 'videos');
+        } else {
+          item.videoUrl = document.getElementById('w-video-url').value.trim();
+        }
+        if (capturedCoverDataUrl) {
+          const res = await fetch(capturedCoverDataUrl);
+          item.coverUrl = await uploadMedia(await res.blob(), 'covers');
+        }
+      } else if (wMode.value === 'before-after') {
+        const bf = document.getElementById('w-before-file').files[0];
+        const af = document.getElementById('w-after-file').files[0];
+        if (bf) item.beforeUrl = await uploadMedia(bf, 'before-after');
+        if (af) item.afterUrl = await uploadMedia(af, 'before-after');
       }
-    } else if (wMode.value === 'before-after') {
-      const bf = document.getElementById('w-before-file').files[0];
-      const af = document.getElementById('w-after-file').files[0];
-      if (bf) item.beforeKey = await saveBlob(bf);
-      if (af) item.afterKey = await saveBlob(af);
-    }
 
-    state.works.unshift(item);
-    saveState();
-    await renderSections();
-    e.target.reset();
-    capturedCoverDataUrl = null;
-    coverImg.classList.add('hidden');
-    syncFormVisibility();
-    alert('تم النشر بنجاح!');
+      state.works.unshift(item);
+      await saveState();
+      await renderSections();
+      form.reset();
+      capturedCoverDataUrl = null;
+      coverImg.classList.add('hidden');
+      syncFormVisibility();
+      alert('تم الرفع والنشر للجميع بنجاح!');
+    } catch (err) {
+      alert('حصل خطأ أثناء الرفع: ' + (err.message || err));
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
   });
 
   document.getElementById('brand-form').addEventListener('submit', async (e) => {
@@ -813,9 +918,9 @@ function bindStudioEvents() {
     const name = document.getElementById('b-name').value.trim();
     if (!name) return;
     const logoFile = document.getElementById('b-logo').files[0];
-    const logoKey = logoFile ? await saveBlob(logoFile) : null;
-    state.brands.push({ id: 'b_' + Date.now(), name, logoKey });
-    saveState();
+    const logoUrl = logoFile ? await uploadMedia(logoFile, 'brands') : null;
+    state.brands.push({ id: 'b_' + Date.now(), name, logoUrl, logoKey: null });
+    await saveState();
     await renderBrands();
     await renderSections();
     e.target.reset();
@@ -824,7 +929,10 @@ function bindStudioEvents() {
   document.getElementById('profile-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const photo = document.getElementById('p-photo').files[0];
-    if (photo) state.profile.portraitKey = await saveBlob(photo);
+    if (photo) {
+      state.profile.portraitUrl = await uploadMedia(photo, 'profile');
+      state.profile.portraitKey = null;
+    }
     state.profile.name = document.getElementById('p-name').value.trim() || state.profile.name;
     state.profile.badge = document.getElementById('p-badge').value.trim();
     state.profile.bio = document.getElementById('p-bio').value.trim();
@@ -833,7 +941,7 @@ function bindStudioEvents() {
     state.profile.stat3 = document.getElementById('p-stat3').value.trim();
     state.profile.email = document.getElementById('p-email').value.trim();
     state.profile.whatsapp = document.getElementById('p-whatsapp').value.trim();
-    saveState();
+    await saveState();
     await renderProfile();
     alert('تم حفظ البيانات.');
   });
@@ -872,7 +980,7 @@ function bindStudioEvents() {
           brands: Array.isArray(parsed.brands) && parsed.brands.length ? parsed.brands : cloneDefault().brands,
           works: Array.isArray(parsed.works) ? parsed.works : []
         };
-        saveState();
+        await saveState();
         await renderProfile();
         await renderBrands();
         await renderSections();
@@ -890,6 +998,7 @@ function bindStudioEvents() {
     const db = await openDB();
     db.transaction(DB_STORE, 'readwrite').objectStore(DB_STORE).clear();
     state = cloneDefault();
+    await saveState();
     await renderProfile();
     await renderBrands();
     await renderSections();
