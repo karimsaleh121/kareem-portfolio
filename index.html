@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>كريم صالح — Kareem Saleh | Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar-wrap">
+    <nav class="navbar glass">
+      <a href="#hero" class="brand">
+        <span class="brand-badge">KS</span>
+        <span id="nav-name">كريم صالح</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#hero">الرئيسية</a></li>
+        <li><a href="#brands">البراندات</a></li>
+        <li><a href="#works">أقسام البراندات</a></li>
+        <li><a href="#pdf-plans">الخطط PDF</a></li>
+      </ul>
+      <button type="button" class="btn-primary btn-sm hidden" id="open-studio-btn">
+        + إدارة ورفع الأعمال
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section id="hero" class="hero">
+      <div class="hero-info">
+        <span class="pill" id="hero-badge">Content Creator • Video Editor • AI Visuals</span>
+        <h1 class="hero-title">مرحباً، أنا <span class="gradient-text" id="hero-name">Kareem Saleh</span></h1>
+        <p class="hero-bio" id="hero-bio"></p>
+
+        <!-- Real Stack & Social Icons under Name -->
+        <div class="stack-showcase" aria-label="المنصات والبرامج">
+          <div class="stack-group">
+            <span class="stack-label">المنصات</span>
+            <div class="icon-row" id="hero-social-icons"></div>
+          </div>
+          <div class="stack-group">
+            <span class="stack-label">المونتاج والتصميم</span>
+            <div class="icon-row" id="hero-edit-icons"></div>
+          </div>
+          <div class="stack-group">
+            <span class="stack-label">الذكاء الاصطناعي</span>
+            <div class="icon-row" id="hero-ai-icons"></div>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#contact" class="btn-primary">تواصل معي</a>
+          <button type="button" class="btn-secondary hidden" id="hero-edit-btn">إعدادات وترتيب المحتوى</button>
+        </div>
+        <div class="stats">
+          <div><strong id="stat-projects">+48</strong><span>مشروع</span></div>
+          <div><strong id="stat-views">+12M</strong><span>مشاهدة</span></div>
+          <div><strong id="stat-growth">3.4x</strong><span>نمو العملاء</span></div>
+        </div>
+      </div>
+
+      <!-- 3D Interactive Portrait -->
+      <div class="hero-visual">
+        <div class="portrait-3d-stage" id="portrait-3d-stage">
+          <div class="portrait-ring ring-outer"></div>
+          <div class="portrait-ring ring-inner"></div>
+          <div class="float-chip chip-pr" title="Premiere Pro">Pr</div>
+          <div class="float-chip chip-ae" title="After Effects">Ae</div>
+          <div class="float-chip chip-ai" title="AI Visuals">AI</div>
+          <div class="float-chip chip-ps" title="Photoshop">Ps</div>
+          <div class="portrait-card glass">
+            <img id="hero-portrait" src="https://placehold.co/600x750/0f172a/38bdf8?text=Kareem+Saleh" alt="Kareem Saleh" />
+            <div class="portrait-shine"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D Brands Rectangle -->
+    <section id="brands" class="section">
+      <div class="section-head">
+        <h2>العلامات التجارية <span class="gradient-text">3D Showcase</span></h2>
+      </div>
+      <div class="brands-3d-frame" id="brands-3d-frame">
+        <div class="brands-3d-stage" id="brands-3d-grid"></div>
+      </div>
+    </section>
+
+    <!-- Brand Sections Feed -->
+    <section id="works" class="section">
+      <div class="section-head">
+        <h2>أقسام <span class="gradient-text">البراندات والأعمال</span></h2>
+        <div class="filter-bar" id="brand-filter-bar"></div>
+      </div>
+      <div id="brand-sections-container" class="brand-sections"></div>
+    </section>
+
+    <!-- PDF Marketing Plans -->
+    <section id="pdf-plans" class="section">
+      <div class="section-head">
+        <h2>الخطط التسويقية <span class="gradient-text">(PDF)</span></h2>
+      </div>
+      <div id="pdf-plans-grid" class="pdf-grid"></div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section">
+      <div class="contact-card glass">
+        <h2>لنبدأ مشروعك <span class="gradient-text">القادم</span></h2>
+        <p>تواصل معي مباشرة للاتفاق على مشروع فيديو، حملة، أو خطة تسويقية متكاملة.</p>
+        <div class="hero-actions" style="justify-content:center;">
+          <a id="contact-email" href="mailto:hello@kareemsaleh.com" class="btn-primary">hello@kareemsaleh.com</a>
+          <a id="contact-whatsapp" href="https://wa.me/201000000000" target="_blank" rel="noopener" class="btn-secondary">واتساب</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Creative Footer with Real Icons -->
+  <footer class="footer glass-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong id="footer-name">كريم صالح (Kareem Saleh)</strong>
+        <p>Content Creator • Video Editor • AI Visuals • Marketing Strategist</p>
+      </div>
+      <div class="footer-icons-grid">
+        <div class="stack-group">
+          <span class="stack-label">تواصل ومنصات</span>
+          <div class="icon-row" id="footer-social-icons"></div>
+        </div>
+        <div class="stack-group">
+          <span class="stack-label">أدوات الإنتاج والذكاء الاصطناعي</span>
+          <div class="icon-row" id="footer-tools-icons"></div>
+        </div>
+      </div>
+      <p class="footer-copy">© 2026 جميع الحقوق محفوظة.</p>
+    </div>
+  </footer>
+
+  <!-- Admin Auth Modal -->
+  <div id="auth-modal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" id="close-auth-bg"></div>
+    <div class="modal-box glass" style="max-width: 400px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3>دخول لوحة الإدارة</h3>
+        <button type="button" class="close-btn" id="close-auth-btn">&times;</button>
+      </div>
+      <form id="auth-form" class="stack">
+        <label>
+          الرمز السري (PIN)
+          <input type="password" id="auth-pin" placeholder="أدخل الرمز السري" required />
+        </label>
+        <button type="submit" class="btn-primary full">دخول</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Preview Modal -->
+  <div class="modal" id="preview-modal" aria-hidden="true">
+    <div class="modal-backdrop" id="close-modal-bg"></div>
+    <div class="modal-box glass">
+      <button type="button" class="close-btn" id="close-modal-btn">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Studio Drawer -->
+  <div class="drawer" id="studio-drawer" aria-hidden="true">
+    <div class="drawer-backdrop" id="close-drawer-bg"></div>
+    <aside class="drawer-panel glass">
+      <div class="drawer-head">
+        <h3>لوحة التحكم والترتيب</h3>
+        <button type="button" class="close-btn" id="close-drawer-btn">×</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="upload">نشر محتوى</button>
+        <button type="button" class="tab-btn" data-tab="brands">البراندات والترتيب</button>
+        <button type="button" class="tab-btn" data-tab="manage">ترتيب الأعمال</button>
+        <button type="button" class="tab-btn" data-tab="profile">البيانات</button>
+        <button type="button" class="tab-btn" data-tab="backup">نسخ احتياطي</button>
+      </div>
+
+      <div class="tab-content">
+        <form id="work-form" class="pane active" data-pane="upload">
+          <label>نوع المحتوى
+            <select id="w-type">
+              <option value="post">بوست سوشيال (صور متعددة / صورة / فيديو / قبل وبعد)</option>
+              <option value="pdf">خطة تسويقية PDF (قسم مستقل بدون بوست فيسبوك)</option>
+            </select>
+          </label>
+          <label>البراند التابع له
+            <select id="w-brand"></select>
+          </label>
+          <label>حالة الظهور
+            <select id="w-visibility">
+              <option value="public">عام (يظهر للزوار)</option>
+              <option value="private">خاص / مسودة (لك وحدك)</option>
+            </select>
+          </label>
+          <label>العنوان / نص البوست
+            <input type="text" id="w-title" placeholder="مثال: حملة إطلاق معامل يوكير" required />
+          </label>
+          <label>وصف إضافي
+            <textarea id="w-desc" rows="2" placeholder="تفاصيل الحملة أو الأدوات..."></textarea>
+          </label>
+          <div id="post-fields">
+            <label>وضع الميديا داخل البوست
+              <select id="w-media-mode">
+                <option value="images">صور (تقدر تختار صورة أو مجموعة صور معاً)</option>
+                <option value="video">فيديو (ملف MP4 أو رابط YouTube)</option>
+                <option value="before-after">مقارنة قبل وبعد (صورتين)</option>
+              </select>
+            </label>
+            <div id="mode-images">
+              <label>ارفع صورة أو عدة صور في بوست واحد
+                <input type="file" id="w-images" accept="image/*" multiple />
+              </label>
+            </div>
+            <div id="mode-video" class="hidden">
+              <label>ارفع ملف فيديو
+                <input type="file" id="w-video-file" accept="video/*" />
+              </label>
+              <label>أو رابط YouTube
+                <input type="url" id="w-video-url" placeholder="https://youtube.com/..." />
+              </label>
+              <div class="cover-studio glass-sub">
+                <strong>اختيار وتحريك غلاف الفيديو</strong>
+                <video id="cover-video-preview" controls playsinline class="cover-video"></video>
+                <div class="row-2">
+                  <button type="button" class="btn-secondary btn-sm" id="capture-frame-btn">التقاط الغلاف من اللحظة الحالية</button>
+                  <label class="btn-secondary btn-sm file-btn">
+                    رفع غلاف يدوي
+                    <input type="file" id="w-cover-upload" accept="image/*" hidden />
+                  </label>
+                </div>
+                <div class="cover-stage">
+                  <img id="cover-framed-preview" alt="معاينة الغلاف" class="hidden" />
+                </div>
+                <label>تحريك الغلاف أفقياً (يمين / يسار): <span id="pos-x-val">50%</span>
+                  <input type="range" id="w-pos-x" min="0" max="100" value="50" />
+                </label>
+                <label>تحريك الغلاف رأسياً (فوق / تحت): <span id="pos-y-val">50%</span>
+                  <input type="range" id="w-pos-y" min="0" max="100" value="50" />
+                </label>
+              </div>
+            </div>
+            <div id="mode-ba" class="hidden">
+              <label>صورة "قبل"
+                <input type="file" id="w-before-file" accept="image/*" />
+              </label>
+              <label>صورة "بعد"
+                <input type="file" id="w-after-file" accept="image/*" />
+              </label>
+            </div>
+          </div>
+          <div id="pdf-fields" class="hidden">
+            <label>ملف الخطة التسويقية (PDF)
+              <input type="file" id="w-pdf-file" accept="application/pdf" />
+            </label>
+            <label>أو رابط PDF خارجي
+              <input type="url" id="w-pdf-url" placeholder="https://..." />
+            </label>
+          </div>
+          <button type="submit" class="btn-primary full">حفظ ونشر</button>
+        </form>
+
+        <div class="pane" data-pane="brands">
+          <form id="brand-form" class="stack">
+            <label>اسم البراند
+              <input type="text" id="b-name" placeholder="مثال: معامل يوكير" required />
+            </label>
+            <label>لوجو البراند (اختياري)
+              <input type="file" id="b-logo" accept="image/*" />
+            </label>
+            <button type="submit" class="btn-primary full">+ إضافة براند</button>
+          </form>
+          <div id="brands-manage-list" class="list"></div>
+        </div>
+
+        <div class="pane" data-pane="manage">
+          <p class="hint">رتّب الأعمال بالأسهم (أعلى/أسفل) داخل كل قسم أو احذف أي عنصر.</p>
+          <div id="manage-works-list" class="list"></div>
+        </div>
+
+        <form id="profile-form" class="pane" data-pane="profile">
+          <label>الصورة الشخصية
+            <input type="file" id="p-photo" accept="image/*" />
+          </label>
+          <label>الاسم
+            <input type="text" id="p-name" />
+          </label>
+          <label>التخصص
+            <input type="text" id="p-badge" />
+          </label>
+          <label>النبذة
+            <textarea id="p-bio" rows="3"></textarea>
+          </label>
+          <div class="row-3">
+            <label>المشاريع <input type="text" id="p-stat1" /></label>
+            <label>المشاهدات <input type="text" id="p-stat2" /></label>
+            <label>النمو <input type="text" id="p-stat3" /></label>
+          </div>
+          <label>البريد الإلكتروني <input type="email" id="p-email" /></label>
+          <label>رابط واتساب <input type="url" id="p-whatsapp" /></label>
+          <button type="submit" class="btn-primary full">حفظ البيانات</button>
+        </form>
+
+        <div class="pane" data-pane="backup">
+          <button type="button" class="btn-secondary full" id="export-json-btn">تصدير نسخة احتياطية (JSON)</button>
+          <label class="hint" style="margin-top:12px;">استيراد نسخة احتياطية
+            <input type="file" id="import-json-input" accept=".json,application/json" />
+          </label>
+          <button type="button" class="btn-danger full" id="reset-all-btn">إعادة ضبط الكل</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Edit Work Modal -->
+  <div id="edit-work-modal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" id="close-edit-bg"></div>
+    <div class="modal-box glass" style="max-width: 560px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3>تعديل العمل</h3>
+        <button type="button" class="close-btn" id="close-edit-btn">&times;</button>
+      </div>
+      <form id="edit-work-form" class="stack">
+        <label>البراند
+          <select id="ew-brand"></select>
+        </label>
+        <label>حالة الظهور
+          <select id="ew-visibility">
+            <option value="public">عام (يظهر للزوار)</option>
+            <option value="private">خاص / مسودة</option>
+          </select>
+        </label>
+        <label>العنوان / نص البوست
+          <input type="text" id="ew-title" required />
+        </label>
+        <label>وصف إضافي
+          <textarea id="ew-desc" rows="2"></textarea>
+        </label>
+        <label>وضع الميديا
+          <select id="ew-media-mode">
+            <option value="images">صور (استبدال أو إضافة)</option>
+            <option value="video">فيديو (MP4 أو YouTube)</option>
+            <option value="before-after">قبل وبعد</option>
+          </select>
+        </label>
+
+        <div id="ew-mode-images">
+          <label>إعادة رفع الصور (لو تركته فاضي يحتفظ بالصور الحالية)
+            <input type="file" id="ew-images" accept="image/*" multiple />
+          </label>
+          <label style="display:flex;gap:8px;align-items:center;font-size:0.9rem;">
+            <input type="checkbox" id="ew-append-images" />
+            إضافة الصور الجديدة فوق الصور الحالية بدل استبدالها
+          </label>
+        </div>
+
+        <div id="ew-mode-video" class="hidden">
+          <label>رفع ملف فيديو جديد (اختياري)
+            <input type="file" id="ew-video-file" accept="video/*" />
+          </label>
+          <label>رابط YouTube
+            <input type="url" id="ew-video-url" placeholder="https://youtube.com/..." />
+          </label>
+          <label>غلاف فيديو جديد (اختياري)
+            <input type="file" id="ew-cover-file" accept="image/*" />
+          </label>
+        </div>
+
+        <div id="ew-mode-ba" class="hidden">
+          <label>صورة "قبل" جديدة (اختياري)
+            <input type="file" id="ew-before-file" accept="image/*" />
+          </label>
+          <label>صورة "بعد" جديدة (اختياري)
+            <input type="file" id="ew-after-file" accept="image/*" />
+          </label>
+        </div>
+
+        <div class="row-2">
+          <label>أفقي: <span id="ew-pos-x-val">50%</span>
+            <input type="range" id="ew-pos-x" min="0" max="100" value="50" />
+          </label>
+          <label>رأسي: <span id="ew-pos-y-val">50%</span>
+            <input type="range" id="ew-pos-y" min="0" max="100" value="50" />
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary full">حفظ التعديلات</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
