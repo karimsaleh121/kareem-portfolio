@@ -904,10 +904,10 @@ const BRAND_ICONS = {
   youtube: { label: 'YouTube', href: 'https://youtube.com', color: '#FF0033', svg: '<path fill="currentColor" d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5A2.7 2.7 0 0 0 2.4 7.2 28.4 28.4 0 0 0 2 12a28.4 28.4 0 0 0 .4 4.8 2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9A28.4 28.4 0 0 0 22 12a28.4 28.4 0 0 0-.4-4.8ZM10 15.2V8.8l5.4 3.2-5.4 3.2Z"/>' },
   behance: { label: 'Behance', href: 'https://behance.net', color: '#3B82F6', svg: '<path fill="currentColor" d="M8.8 11.4c.9-.4 1.4-1.1 1.4-2.2 0-1.9-1.4-2.7-3.6-2.7H2v11h4.8c2.4 0 4-1.1 4-3.2 0-1.5-.7-2.5-2-2.9ZM4.7 8.7h1.7c.9 0 1.4.4 1.4 1.2s-.5 1.2-1.4 1.2H4.7V8.7Zm1.9 6.6H4.7v-2.7h2c1.1 0 1.6.5 1.6 1.3 0 .9-.6 1.4-1.7 1.4ZM15.5 7.6h4.6V9h-4.6V7.6Zm2.4 2.4c-2.4 0-4 1.7-4 4s1.6 3.9 4.1 3.9c1.8 0 3.1-.8 3.6-2.2h-2.1c-.3.5-.8.8-1.5.8-1.1 0-1.8-.6-1.9-1.7h5.7c.1-.3.1-.7.1-1 0-2.7-1.6-4.7-4-4.7Zm-1.8 3.2c.2-.9.8-1.5 1.8-1.5s1.6.6 1.8 1.5h-3.6Z"/>' },
   linkedin: { label: 'LinkedIn', href: 'https://linkedin.com', color: '#0A66C2', svg: '<path fill="currentColor" d="M6.9 8.5H3.6V19h3.3V8.5ZM5.25 3.5A1.9 1.9 0 1 0 5.3 7.3a1.9 1.9 0 0 0-.05-3.8ZM20.4 13c0-2.8-1.5-4.1-3.5-4.1-1.6 0-2.3.9-2.7 1.5V8.5h-3.3V19h3.3v-5.5c0-1.4.8-2.4 2-2.4s1.7.8 1.7 2.3V19h3.3V13Z"/>' },
-  premiere: { label: 'Premiere Pro', href: '#works', color: '#9999FF', svg: '<text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Pr</text>' },
-  aftereffects: { label: 'After Effects', href: '#works', color: '#D8B4FE', svg: '<text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Ae</text>' },
-  photoshop: { label: 'Photoshop', href: '#works', color: '#38BDF8', svg: '<text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">Ps</text>' },
-  ai: { label: 'AI Visuals', href: '#works', color: '#34D399', svg: '<text x="12" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">AI</text>' }
+  premiere: { label: 'Premiere Pro', short: 'Pr', href: '#works', color: '#D896FF' },
+  aftereffects: { label: 'After Effects', short: 'Ae', href: '#works', color: '#9999FF' },
+  photoshop: { label: 'Photoshop', short: 'Ps', href: '#works', color: '#31A8FF' },
+  ai: { label: 'AI Visuals', short: 'AI', href: '#works', color: '#34D399' }
 };
 
 function renderIconRow(containerId, keys) {
@@ -916,12 +916,16 @@ function renderIconRow(containerId, keys) {
   el.innerHTML = keys
     .map((k) => BRAND_ICONS[k])
     .filter(Boolean)
-    .map(
-      (ic) =>
+    .map((ic) => {
+      const inner = ic.short
+        ? '<span class="tool-badge">' + escapeHtml(ic.short) + '</span>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true">' + ic.svg + '</svg>';
+      return (
         '<a class="stack-icon" href="' + ic.href + '" target="_blank" rel="noopener" title="' + ic.label + '" style="color:' + ic.color + '">' +
-        '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">' + ic.svg + '</svg>' +
+        inner +
         '</a>'
-    )
+      );
+    })
     .join('');
 }
 
